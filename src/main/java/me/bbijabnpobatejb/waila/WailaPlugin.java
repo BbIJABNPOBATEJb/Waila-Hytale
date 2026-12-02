@@ -1,10 +1,8 @@
 package me.bbijabnpobatejb.waila;
 
-import com.hypixel.hytale.common.plugin.PluginIdentifier;
 import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.hypixel.hytale.server.core.plugin.JavaPluginInit;
-import com.hypixel.hytale.server.core.plugin.PluginManager;
 import com.hypixel.hytale.server.core.util.Config;
 import lombok.Getter;
 import lombok.experimental.FieldDefaults;
@@ -61,9 +59,6 @@ public class WailaPlugin extends JavaPlugin {
 
     @Override
     public void start() {
-        val plugin = PluginManager.get().getPlugin(PluginIdentifier.fromString("Buuz135:MultipleHUD"));
-        val multipleHUD = plugin != null;
-        wailaHudService.start(multipleHUD);
         Owners.reload();
     }
 

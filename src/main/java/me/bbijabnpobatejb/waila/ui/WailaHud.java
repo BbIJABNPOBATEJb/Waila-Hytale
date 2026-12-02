@@ -35,7 +35,7 @@ public class WailaHud extends CustomUIHud {
     int previewGuiOffsetY = 20;
 
     public WailaHud(PlayerRef ref) {
-        super(ref);
+        super(ref, "BbIJABNPOBATEJb:Waila");
     }
 
     @Override

@@ -3,13 +3,12 @@ plugins {
 }
 
 group = "me.bbijabnpobatejb"
-version = "1.0.5"
+version = "1.0.6"
 
 repositories {
     mavenCentral()
-    maven {
-        name = "hM"
-        url = uri("https://maven.hytale-modding.info/releases")
+    maven("https://maven.hytale.com/release") {
+        content { includeGroup("com.hypixel.hytale") }
     }
 }
 
@@ -21,7 +20,7 @@ java {
 
 dependencies {
     // Hytale Server API - compile only since it's provided at runtime
-    compileOnly(files("../../HytaleServer.jar"))
+    compileOnly("com.hypixel.hytale:Server:0.7.7")
 
     // Testing
     testImplementation(libs.junit)
@@ -31,8 +30,6 @@ dependencies {
 
     testCompileOnly("org.projectlombok:lombok:1.18.42")
     testAnnotationProcessor("org.projectlombok:lombok:1.18.42")
-
-    implementation("com.buuz135:MultipleHUD:1.0.4")
 }
 tasks.register<Copy>("copyJarToMods") {
     from(tasks.jar)

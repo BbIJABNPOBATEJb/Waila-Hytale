@@ -1,7 +1,5 @@
 package me.bbijabnpobatejb.waila.render;
 
-import com.hypixel.hytale.common.plugin.PluginIdentifier;
-import com.hypixel.hytale.component.ArchetypeChunk;
 import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.entity.entities.Player;
@@ -15,7 +13,6 @@ import me.bbijabnpobatejb.waila.service.RaycastService;
 import me.bbijabnpobatejb.waila.ui.WailaHud;
 import me.bbijabnpobatejb.waila.util.CropUtil;
 import me.bbijabnpobatejb.waila.util.LangUtil;
-import me.bbijabnpobatejb.waila.util.Owners;
 import me.bbijabnpobatejb.waila.util.ToolUtil;
 
 import java.util.Objects;
@@ -28,11 +25,11 @@ public class WailaHudRenderer {
     /**
      * Called periodically to update the HUD for a specific player.
      */
-    public void onTick(WailaHud hud, Player player, PlayerRef playerRef, int index, ArchetypeChunk<EntityStore> archetypeChunk, CommandBuffer<EntityStore> commandBuffer, boolean multipleHUD) {
+    public void onTick(WailaHud hud, Player player, PlayerRef playerRef, CommandBuffer<EntityStore> commandBuffer) {
         val world = player.getWorld();
         if (world == null) return;
         val cfg = WailaPlugin.get().getConfigWrapper().get();
-        val target = RaycastService.getTarget(playerRef, world, cfg.getRaycastDistance(), index, archetypeChunk, commandBuffer);
+        val target = RaycastService.getTarget(playerRef, world, cfg.getRaycastDistance(), commandBuffer);
 
         if (target == null || !cfg.isShow()) {
             hud.setVisible(false);
@@ -40,9 +37,6 @@ public class WailaHudRenderer {
             val empty = target.block().getId().equalsIgnoreCase("empty");
             hud.setVisible(!empty);
             updateHudOnBlock(hud, target, playerRef, cfg, world);
-        }
-        if (!multipleHUD) {
-            hud.show();
         }
     }
 

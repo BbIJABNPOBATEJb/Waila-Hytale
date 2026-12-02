@@ -5,7 +5,6 @@ import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.tick.EntityTickingSystem;
-import com.hypixel.hytale.server.core.entity.EntityUtils;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
@@ -27,13 +26,12 @@ public class PlayerTickSystem extends EntityTickingSystem<EntityStore> {
 
     @Override
     public void tick(float dt, int index, @Nonnull ArchetypeChunk<EntityStore> archetypeChunk, @Nonnull Store<EntityStore> store, @Nonnull CommandBuffer<EntityStore> commandBuffer) {
-        val holder = EntityUtils.toHolder(index, archetypeChunk);
-        val player = holder.getComponent(Player.getComponentType());
-        val playerRef = holder.getComponent(PlayerRef.getComponentType());
+        val player = archetypeChunk.getComponent(index, Player.getComponentType());
+        val playerRef = archetypeChunk.getComponent(index, PlayerRef.getComponentType());
         if (player == null || playerRef == null) {
             return;
         }
-        WailaPlugin.get().getWailaHudService().onTick(player, playerRef,index,archetypeChunk,commandBuffer);
+        WailaPlugin.get().getWailaHudService().onTick(player, playerRef, commandBuffer);
     }
 
     @Nonnull
