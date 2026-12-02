@@ -7,7 +7,8 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
-import com.hypixel.hytale.server.core.universe.world.chunk.WorldChunk;
+import com.hypixel.hytale.server.core.modules.block.BlockModule;
+import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockSection;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.util.TargetUtil;
 import lombok.val;
@@ -42,17 +43,23 @@ public class RaycastService {
             return null;
         }
 
-        val chunkIndex = ChunkUtil.indexChunkFromBlock(hitBlockPos.x, hitBlockPos.z);
-        val worldChunk = world.getChunkStore().getChunkComponent(chunkIndex, WorldChunk.getComponentType());
-        if (worldChunk == null) return null;
+        int x = hitBlockPos.x;
+        int y = hitBlockPos.y;
+        int z = hitBlockPos.z;
+        val chunkStore = world.getChunkStore();
+        val sectionRef = chunkStore.getChunkSectionReferenceAtBlock(x, y, z);
+        if (sectionRef == null || !sectionRef.isValid()) return null;
 
-        val blockType = worldChunk.getBlockType(hitBlockPos.x, hitBlockPos.y, hitBlockPos.z);
+        val store = chunkStore.getStore();
+        val blockSection = store.getComponent(sectionRef, BlockSection.getComponentType());
+        if (blockSection == null) return null;
+
+        int blockId = blockSection.get(ChunkUtil.localCoordinate(x), ChunkUtil.localCoordinate(y), ChunkUtil.localCoordinate(z));
+        val blockType = BlockType.getAssetMap().getAsset(blockId);
         if (blockType == null) return null;
 
-        val blockRef = worldChunk.getBlockComponentEntity(hitBlockPos.x, hitBlockPos.y, hitBlockPos.z);
-
+        val blockRef = BlockModule.getBlockEntity(store, sectionRef, x, y, z);
         return new RaycastResult(blockType, blockRef);
-
     }
 
     public static String getModSource(String blockId) {
