@@ -3,10 +3,13 @@ plugins {
 }
 
 group = "me.bbijabnpobatejb"
-version = "1.0.5"
+version = "1.0.6"
 
 repositories {
     mavenCentral()
+    maven("https://maven.hytale.com/release") {
+        content { includeGroup("com.hypixel.hytale") }
+    }
     maven {
         name = "hM"
         url = uri("https://maven.hytale-modding.info/releases")
@@ -21,7 +24,7 @@ java {
 
 dependencies {
     // Hytale Server API - compile only since it's provided at runtime
-    compileOnly(files("../../HytaleServer.jar"))
+    compileOnly("com.hypixel.hytale:Server:0.7.7")
 
     // Testing
     testImplementation(libs.junit)
