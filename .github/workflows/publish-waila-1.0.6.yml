@@ -1,0 +1,29 @@
+name: Publish Waila 1.0.6
+on:
+  push:
+    branches:
+      - release/v1.0.6
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TARGET: 220baca696eba140ddb8a126192a1cbff32a0e78
+    steps:
+      - name: Verify the build and download its JAR
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)" = "$TARGET"
+          test "$(gh run view 46917894032 --json headSha,conclusion --jq '.headSha + ":" + .conclusion')" = "$TARGET:success"
+          gh run download 46917894032 --name Waila-1.0.6 --dir dist
+          unzip -p dist/Waila-1.0.6.jar manifest.json | jq -e '.Name == "Waila" and .Version == "1.0.6"'
+      - name: Publish release and attach JAR
+        run: |
+          gh release create v1.0.6 dist/Waila-1.0.6.jar \
+            --target "$TARGET" \
+            --title "Waila 1.0.6 for Hytale 0.7.7" \
+            --notes "Fixes the player tick crash on Hytale 0.7.7. Updates block lookup and uses Hytale's native HUD layers. Built against Hytale Server 0.7.7."
