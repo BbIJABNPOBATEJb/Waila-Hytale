@@ -31,7 +31,7 @@ public class PlayerTickSystem extends EntityTickingSystem<EntityStore> {
         if (player == null || playerRef == null) {
             return;
         }
-        WailaPlugin.get().getWailaHudService().onTick(player, playerRef,index,archetypeChunk,commandBuffer);
+        WailaPlugin.get().getWailaHudService().onTick(player, playerRef, commandBuffer);
     }
 
     @Nonnull

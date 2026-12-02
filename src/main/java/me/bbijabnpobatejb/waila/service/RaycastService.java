@@ -1,18 +1,16 @@
 package me.bbijabnpobatejb.waila.service;
 
-import com.hypixel.hytale.component.ArchetypeChunk;
 import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.math.util.ChunkUtil;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
-import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.chunk.WorldChunk;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
-import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.util.TargetUtil;
 import lombok.val;
-import me.bbijabnpobatejb.waila.WailaPlugin;
 import me.bbijabnpobatejb.waila.util.Owners;
 
 import javax.annotation.Nullable;
@@ -31,29 +29,25 @@ public class RaycastService {
      * @param playerRef      The player reference.
      * @param world          The world the player is in.
      * @param maxDistance    Maximum distance to check.
-     * @param index
-     * @param archetypeChunk
      * @param commandBuffer
      * @return RaycastResult containing the block type, or null if nothing hit.
      */
     @Nullable
-    public static RaycastResult getTarget(PlayerRef playerRef, World world, double maxDistance, int index, ArchetypeChunk<EntityStore> archetypeChunk, CommandBuffer<EntityStore> commandBuffer) {
+    public static RaycastResult getTarget(PlayerRef playerRef, World world, double maxDistance, CommandBuffer<EntityStore> commandBuffer) {
         if (!playerRef.isValid()) return null;
         val reference = playerRef.getReference();
         if (reference == null) return null;
-        val transform = archetypeChunk.getComponent(index, TransformComponent.getComponentType());
-        if (transform == null) return null;
-        val chunkRef = transform.getChunkRef();
-        if (chunkRef == null) return null;
-
-        val worldChunk = chunkRef.getStore().getComponent(chunkRef, WorldChunk.getComponentType());
-        if (worldChunk == null) return null;
         val hitBlockPos = TargetUtil.getTargetBlock(reference, maxDistance, commandBuffer);
         if (hitBlockPos == null) {
             return null;
         }
 
+        val chunkIndex = ChunkUtil.indexChunkFromBlock(hitBlockPos.x, hitBlockPos.z);
+        val worldChunk = world.getChunkStore().getChunkComponent(chunkIndex, WorldChunk.getComponentType());
+        if (worldChunk == null) return null;
+
         val blockType = worldChunk.getBlockType(hitBlockPos.x, hitBlockPos.y, hitBlockPos.z);
+        if (blockType == null) return null;
 
         val blockRef = worldChunk.getBlockComponentEntity(hitBlockPos.x, hitBlockPos.y, hitBlockPos.z);
 

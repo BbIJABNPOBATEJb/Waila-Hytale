@@ -10,10 +10,6 @@ repositories {
     maven("https://maven.hytale.com/release") {
         content { includeGroup("com.hypixel.hytale") }
     }
-    maven {
-        name = "hM"
-        url = uri("https://maven.hytale-modding.info/releases")
-    }
 }
 
 java {
@@ -34,8 +30,6 @@ dependencies {
 
     testCompileOnly("org.projectlombok:lombok:1.18.42")
     testAnnotationProcessor("org.projectlombok:lombok:1.18.42")
-
-    implementation("com.buuz135:MultipleHUD:1.0.4")
 }
 tasks.register<Copy>("copyJarToMods") {
     from(tasks.jar)
